@@ -1,0 +1,32 @@
+				  MENU
+				   |
+			 Clicar em Jogar
+				   |
+			 Selecionar opção
+				/       \
+			   /         \
+		  Criar sala    Entrar sala
+			  |             |
+		  New Host      New Client
+			  |             |
+			  v             v
+		 +---------+   +----------+
+		 |  HOST   |   |  CLIENT  |
+		 +---------+   +----------+
+			  |             |
+			  +------+------+
+					 |
+					 v
+			  +-------------+
+			  | GAME MANAGER|
+			  +-------------+
+					 |
+		  +----------+----------+
+		  |          |          |
+		  v          v          v
+		Player     World     Game Systems
+		  |          |          |
+		  v          v          v
+	   Inventory   Map       Combat
+	   Movement    Enemies   Items
+	   Stats
