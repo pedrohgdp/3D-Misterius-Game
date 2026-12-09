@@ -20,9 +20,10 @@ jumpForce = 5.0
 desaceleration = 10.0
 
 [node name="PlayerHead" type="Camera3D" parent="." unique_id=4713914]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1394389, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1394389, -0.059717357)
 current = true
-fov = 13.696859
+fov = 16.88694
+far = 5.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1481210525]
 shape = SubResource("CapsuleShape3D_xrivr")

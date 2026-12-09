@@ -9,6 +9,7 @@ public partial class Player : CharacterBody3D
 	
 	// ---------
 
+	// Player Configs -----------------------------
 	[Export]
 	private float playerVelocity = 0.0f;
 	[Export]
@@ -17,14 +18,27 @@ public partial class Player : CharacterBody3D
 	private float jumpForce = 0.0f;
 	[Export]
 	private float desaceleration = 0.0f;
-
-	private Camera3D head;
+	[Export]
 	private float mouseSens = 0.00010f;
+	[Export]
 	private float smoothSpeed = 40.0f;
 
+	// Player infos ( gun, inventory etc... ) ------------------------------------
+	private String playerName;
+	private int playerId;
+	[Export]
+	private int playerLife; 
+ 
+	// Player Nodes
+	private Camera3D head;
+	private Label playerNameLabel;
+
+	//Player input
 	private float horizontalInput = 0.0f;
 	private float verticalInput = 0.0f;
 	
+
+	// Others
 	private AudioStreamPlayer playerSoundPlayer;
 	
 	public override void _Ready()
