@@ -3,15 +3,61 @@ using System;
 
 public partial class Player : CharacterBody3D
 {
-	private Camera3D camera;
-	private float mouse_sensivity = 0.0002f;
-	private float camera_rotation = 0.0f;
+	//SOUNDS 
+	[Export]
+	private AudioStream playerSteps;
+	
+	// ---------
+
+	[Export]
+	private float playerVelocity = 0.0f;
+	[Export]
+	private float gravity = 0.0f;
+	[Export]
+	private float jumpForce = 0.0f;
+	[Export]
+	private float desaceleration = 0.0f;
+
+	private Camera3D head;
+	private float mouseSens = 0.00010f;
+	private float smoothSpeed = 40.0f;
+
+	private float horizontalInput = 0.0f;
+	private float verticalInput = 0.0f;
+	
+	private AudioStreamPlayer playerSoundPlayer;
 	
 	public override void _Ready()
 	{
-		camera = GetNode<Camera3D>("PlayerEyes");
-		camera.Rotation = new Vector3(0, 0, 0);
 		Input.MouseMode = Input.MouseModeEnum.Captured;
+
+		head = GetNodeOrNull<Camera3D>("PlayerHead");
+		
+		if(head == null){
+			GD.PushError("FATAL ERROR: PlayerHead does not exist in the scene!");
+			GetTree().Quit(1);
+			return;
+		}
+			
+		head.Rotation = new Vector3(0, 0, 0);
+
+		playerSoundPlayer = GetNodeOrNull<AudioStreamPlayer>("PSP");
+		
+		if(playerSoundPlayer == null){
+			GD.PushError("FATAL ERROR: Player Sound Player does not exist in the scene!");
+			GetTree().Quit(1);
+			return;
+		}
+
+		if(playerSteps == null){
+			GD.PushError("FATAL ERROR: playerSteps does not have sound!");
+			GetTree().Quit(1);
+			return;
+		}
+		
+		playerSoundPlayer.Stream = playerSteps;
+		playerSoundPlayer.VolumeDb = 10;
+		playerSoundPlayer.Stop();
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -20,20 +66,66 @@ public partial class Player : CharacterBody3D
 	}
 	
 	public override void _PhysicsProcess(double delta){
+		Vector3 velocity = Velocity;
+
+		if(!IsOnFloor()){
+			velocity.Y += gravity * (float) delta;
+		}
+
+		if (Input.IsActionJustPressed("jump") && IsOnFloor())
+		{
+			velocity.Y = jumpForce;
+		}
+
+		float x_axis = Input.GetAxis("left", "right");
+		float z_axis = Input.GetAxis("front", "back");
+
+		Vector3 dir = (Transform.Basis * new Vector3(x_axis, 0, z_axis)).Normalized();
+
+		if(dir != Vector3.Zero){
+			velocity.X = dir.X * playerVelocity;
+			velocity.Z = dir.Z * playerVelocity;
+		}else{
+			velocity.X = Mathf.MoveToward(velocity.X, 0, desaceleration);
+			velocity.Z = Mathf.MoveToward(velocity.Z, 0, desaceleration);
+		}
+
+		Velocity = velocity;
+		MoveAndSlide();
+
+		if(velocity != Vector3.Zero){
+			if(!playerSoundPlayer.Playing){
+				playerSoundPlayer.Play();
+			}
+		}
+
+		if(IsOnWall()){
+			if(!playerSoundPlayer.Playing) return;
+			playerSoundPlayer.Stop();
+		}
+
+		// BODY MOVIMENTATION IN Y
+		Quaternion currentBodyQuaternion = Transform.Basis.GetRotationQuaternion();
+		Quaternion targetBodyQuaternion = new Quaternion(Vector3.Up, horizontalInput);
+		Quaternion smoothQuaternion = currentBodyQuaternion.Slerp(targetBodyQuaternion, (float) (delta * smoothSpeed)).Normalized();
+		Transform = new Transform3D(new Basis(smoothQuaternion), Transform.Origin);
 		
+		// CAMERA MOVIMENTATION IN X
+		Quaternion currentHeadQuaternion = head.Transform.Basis.GetRotationQuaternion();
+		Quaternion targetHeadQuaternion = new Quaternion(Vector3.Right, verticalInput);
+		Quaternion smoothHeadQuaternion = currentHeadQuaternion.Slerp(targetHeadQuaternion, (float) (delta * smoothSpeed)).Normalized();
+		head.Transform = new Transform3D(new Basis(smoothHeadQuaternion), head.Transform.Origin);
 	}
 	
 	public override void _Input(InputEvent @event)
 	{
-		// CAMERA MOTION
+		// SAVE CAMERA MOTION
 		if(@event is InputEventMouseMotion mouseMotion){
-			RotateY(-mouseMotion.Relative.X * mouse_sensivity);
-			camera.RotateX(-mouseMotion.Relative.Y * mouse_sensivity);
-			
-			//Limit between -80 and 80
-			Vector3 camera_rotation = camera.Rotation;
-			camera_rotation.X = Mathf.Clamp(camera_rotation.X, Mathf.DegToRad(-80f), Mathf.DegToRad(80f));
-			camera.Rotation = camera_rotation;
+			horizontalInput -= mouseMotion.Relative.X * mouseSens;
+			verticalInput -= mouseMotion.Relative.Y * mouseSens;
+
+			//Clamp in -85 and 85 the vertical, to camera not flip.
+			verticalInput = Mathf.Clamp(verticalInput, Mathf.DegToRad(-85f), Mathf.DegToRad(85f));
 		}
 	}
 }

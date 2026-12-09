@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d0wfy0aujvwd4"]
 
 [ext_resource type="Script" uid="uid://qfq8b2r6newi" path="res://Scripts/Entities/Player.cs" id="1_3kvya"]
+[ext_resource type="AudioStream" uid="uid://dpb4nk3a5qj8l" path="res://Sounds/Player/Steps.ogg" id="2_v402d"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xrivr"]
 radius = 0.1
@@ -12,8 +13,13 @@ height = 0.5
 
 [node name="Player" type="CharacterBody3D" unique_id=581787039]
 script = ExtResource("1_3kvya")
+playerSteps = ExtResource("2_v402d")
+playerVelocity = 5.0
+gravity = -40.0
+jumpForce = 5.0
+desaceleration = 10.0
 
-[node name="PlayerEyes" type="Camera3D" parent="." unique_id=4713914]
+[node name="PlayerHead" type="Camera3D" parent="." unique_id=4713914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1394389, 0)
 current = true
 fov = 13.696859
@@ -23,3 +29,5 @@ shape = SubResource("CapsuleShape3D_xrivr")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=100803773]
 mesh = SubResource("CapsuleMesh_xrivr")
+
+[node name="PSP" type="AudioStreamPlayer" parent="." unique_id=507634656]
