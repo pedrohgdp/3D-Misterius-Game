@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://d0wfy0aujvwd4"]
+
+[ext_resource type="Script" uid="uid://qfq8b2r6newi" path="res://Scripts/Entities/Player.cs" id="1_3kvya"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xrivr"]
+radius = 0.1
+height = 0.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_xrivr"]
+radius = 0.1
+height = 0.5
+
+[node name="Player" type="CharacterBody3D" unique_id=581787039]
+script = ExtResource("1_3kvya")
+
+[node name="PlayerEyes" type="Camera3D" parent="." unique_id=4713914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1394389, 0)
+current = true
+fov = 13.696859
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1481210525]
+shape = SubResource("CapsuleShape3D_xrivr")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=100803773]
+mesh = SubResource("CapsuleMesh_xrivr")
