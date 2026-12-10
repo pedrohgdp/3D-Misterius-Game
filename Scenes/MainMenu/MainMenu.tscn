@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://c8jdb4fos13rg"]
 
+[ext_resource type="Script" uid="uid://bh3t28g8l770c" path="res://Scripts/Menus/MainMenu.cs" id="1_c7oo3"]
 [ext_resource type="Texture2D" uid="uid://fmj7abe2ievp" path="res://Sprites/MainMenuImage/MainMenuImage(Placeholder).jpeg" id="1_cdkru"]
+[ext_resource type="PackedScene" uid="uid://p3bqnieji3ew" path="res://Scripts/Menus/SubMenus/JoinMenu.tscn" id="3_sg7ab"]
 
 [node name="MainMenu" type="Control" unique_id=1034814460]
 layout_mode = 3
@@ -9,28 +11,43 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_c7oo3")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1309711121]
-layout_mode = 0
-offset_right = 1344.0
-offset_bottom = 756.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -68.0
+offset_top = -73.0
+offset_right = 124.0
+offset_bottom = 35.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("1_cdkru")
 
 [node name="Join" type="Button" parent="." unique_id=1726026142]
 layout_mode = 0
-offset_left = 460.0
-offset_top = 330.0
-offset_right = 627.0
-offset_bottom = 392.0
+offset_left = 31.0
+offset_top = 343.0
+offset_right = 481.0
+offset_bottom = 393.0
 theme_override_font_sizes/font_size = 30
-text = "Join Game
+text = "Join Game ( Play with a friend )
 "
 
 [node name="Create" type="Button" parent="." unique_id=1721739946]
 layout_mode = 0
-offset_left = 332.0
-offset_top = 429.0
-offset_right = 774.0
-offset_bottom = 479.0
+offset_left = 33.0
+offset_top = 425.0
+offset_right = 475.0
+offset_bottom = 475.0
 theme_override_font_sizes/font_size = 30
 text = "Create Game ( With Hamachi )"
+
+[node name="JoinMenu" parent="." unique_id=136896740 instance=ExtResource("3_sg7ab")]
+visible = false
+layout_mode = 1
+offset_left = 6.0
+offset_right = 117.0
+offset_bottom = 62.0

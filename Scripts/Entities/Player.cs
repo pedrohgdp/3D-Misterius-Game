@@ -88,6 +88,7 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
+		playerNameLabel.Visible = false;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -159,4 +160,8 @@ public partial class Player : CharacterBody3D
 		}
 	}
 
+	public void SetNameVisible(Boolean p_visible)
+	{
+		playerNameLabel.Visible = p_visible;
+	}
 }

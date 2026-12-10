@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://p3bqnieji3ew"]
+
+[ext_resource type="Shader" uid="uid://5qfavy7nbbkd" path="res://Scripts/Menus/SubMenus/ShaderMenu.gdshader" id="1_1kynd"]
+[ext_resource type="Script" uid="uid://03tie62xuuqa" path="res://Scenes/MainMenu/SubMenusScripts/Join.cs" id="1_6faof"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6n38h"]
+shader = ExtResource("1_1kynd")
+shader_parameter/INTENSIDADE = 1.64800007828
+
+[node name="JoinMenu" type="Control" unique_id=136896740]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_6faof")
+
+[node name="CanvasModulate" type="ColorRect" parent="." unique_id=961944127]
+material = SubResource("ShaderMaterial_6n38h")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Hamachi" type="TextEdit" parent="." unique_id=456159979]
+layout_mode = 1
+offset_left = 516.0
+offset_top = 282.0
+offset_right = 909.0
+offset_bottom = 315.0
+placeholder_text = "Enter Hamachi IP:"
+
+[node name="Port" type="TextEdit" parent="." unique_id=1414771688]
+layout_mode = 0
+offset_left = 581.0
+offset_top = 343.0
+offset_right = 855.0
+offset_bottom = 378.0
+placeholder_text = "Enter Port:"
+
+[node name="Join" type="Button" parent="." unique_id=848162578]
+layout_mode = 0
+offset_left = 702.0
+offset_top = 396.0
+offset_right = 740.0
+offset_bottom = 427.0
+text = "Join"
