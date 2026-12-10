@@ -23,8 +23,7 @@ public partial class Player : CharacterBody3D
 	private float mouseSens = 0.00010f;
 	[Export]
 	private float smoothSpeed = 40.0f;
-	[Export]
-	private bool walking;
+
 
 	// Player infos ( gun, inventory etc... ) ------------------------------------
 	private String playerName { get; set; }
@@ -35,9 +34,12 @@ public partial class Player : CharacterBody3D
 	private int NetworkId { get; set; }
 
 	private PlayerProfession playerProfession;
-
 	private PlayerType playerType;
-	// -------------------
+
+	[Export] private Vector3 netPosition;
+	[Export] private float netRotationY;
+	[Export] private bool walking;
+
  
 	// Player Nodes
 	private Camera3D head;
@@ -53,7 +55,7 @@ public partial class Player : CharacterBody3D
 	
 	public override void _Ready()
 	{
-		Input.MouseMode = Input.MouseModeEnum.Captured;
+		if (IsMultiplayerAuthority()) Input.MouseMode = Input.MouseModeEnum.Captured;
 	
 		head = GetNodeOrNull<Camera3D>("PlayerHead");
 		
@@ -91,8 +93,11 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
-		
+
 		playerNameLabel.Visible = !IsMultiplayerAuthority();
+
+		netPosition = Position;
+		netRotationY = Rotation.Y;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -103,7 +108,8 @@ public partial class Player : CharacterBody3D
 	public override void _PhysicsProcess(double delta){
 		if (!IsMultiplayerAuthority())
 		{
-			UpdateSteps();
+			FollowOwner((float)delta);
+			UpdateEffects();
 			return;
 		}
 		
@@ -136,7 +142,7 @@ public partial class Player : CharacterBody3D
 		MoveAndSlide();
 
 		walking = IsOnFloor() && GetRealVelocity().Length() > 0.1f;
-		UpdateSteps();
+		UpdateEffects();
 
 		// BODY MOVIMENTATION IN Y
 		Quaternion currentBodyQuaternion = Transform.Basis.GetRotationQuaternion();
@@ -149,8 +155,28 @@ public partial class Player : CharacterBody3D
 		Quaternion targetHeadQuaternion = new Quaternion(Vector3.Right, verticalInput);
 		Quaternion smoothHeadQuaternion = currentHeadQuaternion.Slerp(targetHeadQuaternion, (float) (delta * smoothSpeed)).Normalized();
 		head.Transform = new Transform3D(new Basis(smoothHeadQuaternion), head.Transform.Origin);
+
+		netPosition = Position;
+		netRotationY = Rotation.Y;
 	}
 	
+	private void FollowOwner(float delta)
+	{
+		float t = Mathf.Min(1f, 15f * delta);
+		Position = Position.Lerp(netPosition, t);
+
+		Vector3 rot = Rotation;
+		rot.Y = Mathf.LerpAngle(rot.Y, netRotationY, t);
+		Rotation = rot;
+	}
+
+	//add player animation here
+	private void UpdateEffects()
+	{
+		if (walking && !playerSoundPlayer.Playing) playerSoundPlayer.Play();
+		else if (!walking) playerSoundPlayer.Stop();
+	}
+
 	public override void _Input(InputEvent @event)
 	{
 		if (!IsMultiplayerAuthority()) return;
@@ -168,12 +194,6 @@ public partial class Player : CharacterBody3D
 	public void SetNameVisible(Boolean p_visible)
 	{
 		playerNameLabel.Visible = p_visible;
-	}
-
-	private void UpdateSteps()
-	{
-		if (walking && !playerSoundPlayer.Playing) playerSoundPlayer.Play();
-		else if (!walking) playerSoundPlayer.Stop();
 	}
 
 	public void TakeDamage(int damage)
