@@ -56,28 +56,26 @@ public partial class MainMenu : Node
 	
 	private void OnCreateGame(int port, int maxPlayers){
 		if(!gameController.CreateGame(port, maxPlayers)){
-			errorLabel.Modulate = Colors.Red;
-			errorLabel.Text = "Could not create the server, try again!";
+			SetErrorLabel("Could not create server!", Colors.Red);
 			return;
 		}
-
-		errorLabel.Modulate = Colors.Green;
-		errorLabel.Text = "Creating server...";
 		gameController.InstantiateWorld(true);
 	}
 
 	private void OnJoinGame(string ip, int port){
 		if(!gameController.JoinGame(ip, port)){
-			errorLabel.Modulate = Colors.Red;
-			errorLabel.Text = "Could not connect to the server, check ip and port and try again!";
+			SetErrorLabel("Could not initialize connection!", Colors.Red);
 			return;
 		}
-
-		errorLabel.Modulate = Colors.Green;
-		errorLabel.Text = "Connecting to server...";
-		gameController.InstantiateWorld(false);
+		SetErrorLabel("Connecting to server...", Colors.Green);
 	}
 	
+	public void SetErrorLabel(string text, Color color){
+		if(errorLabel == null) return;
+		errorLabel.Modulate = color;
+		errorLabel.Text = text;
+	}
+
 	public void SetGameController(GameController gameController_){
 		gameController = gameController_;
 	}

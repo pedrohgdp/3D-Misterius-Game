@@ -56,7 +56,7 @@ public partial class JoinMenu : Control
 	public void OnJoinButtonPressed(){
 		string ip = GetIp();
 		int port = GetPort();
-		if(ip == -1 || port == -1) return;
+		if(ip == "" || port == -1) return;
 		
 		EmitSignal(SignalName.JoinButtonPressed, ip, port);
 		Visible = false;
@@ -64,28 +64,28 @@ public partial class JoinMenu : Control
 	
 	private string GetIp()
 	{
-	    string text = ip.Text.Trim();
+		string text = ip.Text.Trim();
 
-	    if (!text.Contains('.'))
-	    {
-	        if (text.Length != 12 || !long.TryParse(text, out _))
-	        {
-	            ip.Modulate = Colors.Red;
-	            return "";
-	        }
+		if (!text.Contains('.'))
+		{
+			if (text.Length != 12 || !long.TryParse(text, out _))
+			{
+				ip.Modulate = Colors.Red;
+				return "";
+			}
 
-	        text = $"{text[..3]}.{text[3..6]}.{text[6..9]}.{text[9..12]}";
-	    }
+			text = $"{text[..3]}.{text[3..6]}.{text[6..9]}.{text[9..12]}";
+		}
 
-	    if (!IPAddress.TryParse(text, out IPAddress address) ||
-	        address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
-	    {
-	        ip.Modulate = Colors.Red;
-	        return "";
-	    }
+		if (!IPAddress.TryParse(text, out IPAddress address) ||
+			address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
+		{
+			ip.Modulate = Colors.Red;
+			return "";
+		}
 
-	    ip.Modulate = Colors.White;
-	    return address.ToString();
+		ip.Modulate = Colors.White;
+		return address.ToString();
 	}
 	
 	private int GetPort()

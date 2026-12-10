@@ -16,10 +16,12 @@ public partial class GameController : Node
 	
 	public override void _Ready()
 	{
-		GD.Print("Ready GameController");
 		mainMenu = mainMenuScene.Instantiate<MainMenu>();
 		AddChild(mainMenu);
 		mainMenu.SetGameController(this);
+
+		Multiplayer.ConnectedToServer += OnConnectedToServer;
+		Multiplayer.ConnectionFailed += OnConnectionFailed;
 	}
 
 	public override void _Process(double delta)
@@ -44,11 +46,20 @@ public partial class GameController : Node
 		if(error != Error.Ok) return false;
 
 		Multiplayer.MultiplayerPeer = peer;
-		
+
 		return true;
 	}
 
 	public void InstantiateWorld(bool isHost){
 
+	}
+
+	public void OnConnectedToServer(){
+		mainMenu.SetErrorLabel("Connected to server!", Colors.Green);
+		InstantiateWorld(false);
+	}
+
+	public void OnConnectionFailed(){
+		mainMenu.SetErrorLabel("Error to connect in server!", Colors.Red);
 	}
 }
