@@ -59,7 +59,7 @@ public partial class MainMenu : Node
 			SetErrorLabel("Could not create server!", Colors.Red);
 			return;
 		}
-		gameController.InstantiateWorld(true);
+		gameController.CreateServer();
 	}
 
 	private void OnJoinGame(string ip, int port){

@@ -23,6 +23,8 @@ public partial class Player : CharacterBody3D
 	private float mouseSens = 0.00010f;
 	[Export]
 	private float smoothSpeed = 40.0f;
+	[Export]
+	private bool walking;
 
 	// Player infos ( gun, inventory etc... ) ------------------------------------
 	private String playerName { get; set; }
@@ -52,7 +54,7 @@ public partial class Player : CharacterBody3D
 	public override void _Ready()
 	{
 		Input.MouseMode = Input.MouseModeEnum.Captured;
-
+	
 		head = GetNodeOrNull<Camera3D>("PlayerHead");
 		
 		if(head == null){
@@ -60,7 +62,8 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
-			
+		
+		head.Current = IsMultiplayerAuthority();
 		head.Rotation = new Vector3(0, 0, 0);
 
 		playerSoundPlayer = GetNodeOrNull<AudioStreamPlayer>("PSP");
@@ -88,7 +91,8 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
-		playerNameLabel.Visible = false;
+		
+		playerNameLabel.Visible = !IsMultiplayerAuthority();
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -97,7 +101,11 @@ public partial class Player : CharacterBody3D
 	}
 	
 	public override void _PhysicsProcess(double delta){
-		if(!IsMultiplayerAuthority()) return;
+		if (!IsMultiplayerAuthority())
+		{
+			UpdateSteps();
+			return;
+		}
 		
 		Vector3 velocity = Velocity;
 
@@ -123,19 +131,12 @@ public partial class Player : CharacterBody3D
 			velocity.Z = Mathf.MoveToward(velocity.Z, 0, desaceleration);
 		}
 
+
 		Velocity = velocity;
 		MoveAndSlide();
 
-		if(velocity != Vector3.Zero){
-			if(!playerSoundPlayer.Playing){
-				playerSoundPlayer.Play();
-			}
-		}
-
-		if(IsOnWall()){
-			if(!playerSoundPlayer.Playing) return;
-			playerSoundPlayer.Stop();
-		}
+		walking = IsOnFloor() && GetRealVelocity().Length() > 0.1f;
+		UpdateSteps();
 
 		// BODY MOVIMENTATION IN Y
 		Quaternion currentBodyQuaternion = Transform.Basis.GetRotationQuaternion();
@@ -167,5 +168,17 @@ public partial class Player : CharacterBody3D
 	public void SetNameVisible(Boolean p_visible)
 	{
 		playerNameLabel.Visible = p_visible;
+	}
+
+	private void UpdateSteps()
+	{
+		if (walking && !playerSoundPlayer.Playing) playerSoundPlayer.Play();
+		else if (!walking) playerSoundPlayer.Stop();
+	}
+
+	public void TakeDamage(int damage)
+	{
+		if (!Multiplayer.IsServer()) return;
+		playerLife = Mathf.Max(playerLife - damage, 0);
 	}
 }

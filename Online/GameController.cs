@@ -28,6 +28,13 @@ public partial class GameController : Node
 	{
 	}
 
+	private void CreateWorld()
+	{
+		world = worldScene.Instantiate<World>();
+		AddChild(world);
+		mainMenu.QueueFree();
+	}
+
 	public bool CreateGame(int port, int maxPlayers){
 		var peer = new ENetMultiplayerPeer();
 		var error = peer.CreateServer(port, maxPlayers);
@@ -50,26 +57,15 @@ public partial class GameController : Node
 		return true;
 	}
 
-	public void InstantiateWorld(bool isHost){
-		world = worldScene.Instantiate<World>();
-
-		AddChild(world);
-
-		int id = (int) Multiplayer.GetUniqueId();
-		
-		if(!isHost){
-			//Pede para entrar
-			//Servidor cria jogador usando id
-			//Avisa para todos atualizar a lista de jogador
-			return;
-		}
-		world.Initialize(id);
-		mainMenu.QueueFree();
+	public void CreateServer(){
+		CreateWorld();
+		world.Initialize(Multiplayer.GetUniqueId()); // host == 1
 	}
 
-	public void OnConnectedToServer(){
-		mainMenu.SetErrorLabel("Connected to server!", Colors.Green);
-		InstantiateWorld(false);
+	public void OnConnectedToServer()
+	{
+		CreateWorld();
+		world.RpcId(1, nameof(World.RequestJoin));
 	}
 
 	public void OnConnectionFailed(){

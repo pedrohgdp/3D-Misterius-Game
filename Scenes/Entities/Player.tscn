@@ -1,11 +1,33 @@
 [gd_scene format=3 uid="uid://d0wfy0aujvwd4"]
 
 [ext_resource type="Script" uid="uid://qfq8b2r6newi" path="res://Scripts/Entities/Player.cs" id="1_3kvya"]
-[ext_resource type="AudioStream" uid="uid://dpb4nk3a5qj8l" path="res://Sounds/Player/Steps.ogg" id="2_v402d"]
+[ext_resource type="AudioStream" uid="uid://0u3on3ph1sm5" path="res://Sounds/Player/Steps.ogg" id="2_v402d"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xrivr"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_xrivr"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_v402d"]
+properties/0/path = NodePath("MeshInstance3D:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("MeshInstance3D:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("MeshInstance3D:scale")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("CollisionShape3D:position")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath("CollisionShape3D:rotation")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath("CollisionShape3D:scale")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_agccv"]
 
 [node name="Player" type="CharacterBody3D" unique_id=581787039]
 script = ExtResource("1_3kvya")
@@ -30,3 +52,10 @@ mesh = SubResource("CapsuleMesh_xrivr")
 [node name="PlayerName" type="Label3D" parent="." unique_id=1402135484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2894318, -0.032466352)
 text = "Pedro"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=509830759]
+replication_config = SubResource("SceneReplicationConfig_v402d")
+
+[node name="ServerSync" type="MultiplayerSynchronizer" parent="." unique_id=1741858043]
+root_path = NodePath("../MultiplayerSynchronizer")
+replication_config = SubResource("SceneReplicationConfig_agccv")
