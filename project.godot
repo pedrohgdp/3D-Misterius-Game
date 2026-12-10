@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="3D-Misterius-Test-Game"
-run/main_scene="uid://b85r0lpaw1ydd"
+run/main_scene="uid://c8jdb4fos13rg"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 

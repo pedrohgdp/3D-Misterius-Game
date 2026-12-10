@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://c8jdb4fos13rg"]
+
+[ext_resource type="Texture2D" uid="uid://fmj7abe2ievp" path="res://Sprites/MainMenuImage/MainMenuImage(Placeholder).jpeg" id="1_cdkru"]
+
+[node name="MainMenu" type="Control" unique_id=1034814460]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1309711121]
+layout_mode = 0
+offset_right = 1344.0
+offset_bottom = 756.0
+texture = ExtResource("1_cdkru")
+
+[node name="Join" type="Button" parent="." unique_id=1726026142]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 330.0
+offset_right = 627.0
+offset_bottom = 392.0
+theme_override_font_sizes/font_size = 30
+text = "Join Game
+"
+
+[node name="Create" type="Button" parent="." unique_id=1721739946]
+layout_mode = 0
+offset_left = 332.0
+offset_top = 429.0
+offset_right = 774.0
+offset_bottom = 479.0
+theme_override_font_sizes/font_size = 30
+text = "Create Game ( With Hamachi )"
