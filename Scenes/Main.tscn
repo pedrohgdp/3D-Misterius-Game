@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dvaphbb2h1sex"]
+
+[ext_resource type="Script" uid="uid://dao3bm1jprrc5" path="res://Online/GameController.cs" id="1_r150o"]
+
+[node name="Main" type="Node3D" unique_id=597323121]
+script = ExtResource("1_r150o")

@@ -4,17 +4,51 @@ using System.Collections.Generic;
 
 public partial class GameController : Node
 {
-	private Node3D world;
-	private List<Node3D> players;
+	//Scenes
+	private PackedScene mainMenuScene = GD.Load<PackedScene>("res://Scenes/MainMenu/MainMenu.tscn");
+
+	private PackedScene worldScene = GD.Load<PackedScene>("res://Scenes/World/World.tscn");
+
+	// --------
+	
+	private MainMenu mainMenu;
+	private World world;
 	
 	public override void _Ready()
 	{
-		
+		GD.Print("Ready GameController");
+		mainMenu = mainMenuScene.Instantiate<MainMenu>();
+		AddChild(mainMenu);
+		mainMenu.SetGameController(this);
 	}
 
 	public override void _Process(double delta)
 	{
 	}
 
-	
+	public bool CreateGame(int port, int maxPlayers){
+		var peer = new ENetMultiplayerPeer();
+		var error = peer.CreateServer(port, maxPlayers);
+
+		if(error != Error.Ok) return false;
+
+		Multiplayer.MultiplayerPeer = peer;
+		
+		return true;
+	}
+
+	public bool JoinGame(string ip, int port){
+		var peer = new ENetMultiplayerPeer();
+		var error = peer.CreateClient(ip, port);
+
+		if(error != Error.Ok) return false;
+
+		Multiplayer.MultiplayerPeer = peer;
+		
+		return true;
+	}
+
+	public void InstantiateWorld(bool isHost){
+
+	}
 }

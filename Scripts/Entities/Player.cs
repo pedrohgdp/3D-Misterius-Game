@@ -97,6 +97,8 @@ public partial class Player : CharacterBody3D
 	}
 	
 	public override void _PhysicsProcess(double delta){
+		if(!IsMultiplayerAuthority()) return;
+		
 		Vector3 velocity = Velocity;
 
 		if(!IsOnFloor()){

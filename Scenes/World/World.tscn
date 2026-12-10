@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b85r0lpaw1ydd"]
 
 [ext_resource type="PackedScene" uid="uid://d0wfy0aujvwd4" path="res://Scenes/Entities/Player.tscn" id="1_0nbjp"]
+[ext_resource type="Script" uid="uid://beg5nbpnhgi70" path="res://Scripts/Game/World.cs" id="1_xf6vi"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_13qdw"]
 size = Vector3(50, 1, 50)
@@ -29,6 +30,7 @@ volumetric_fog_anisotropy = 0.6
 volumetric_fog_length = 5.0
 
 [node name="World" type="Node3D" unique_id=1756685755]
+script = ExtResource("1_xf6vi")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=442209239]
 transform = Transform3D(1, 0, 0, 0, -0.07183415, 0.9974166, 0, -0.9974166, -0.07183415, 0, 8.934341, 5.044072)

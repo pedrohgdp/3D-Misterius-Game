@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bh3t28g8l770c" path="res://Scripts/Menus/MainMenu.cs" id="1_c7oo3"]
 [ext_resource type="Texture2D" uid="uid://fmj7abe2ievp" path="res://Sprites/MainMenuImage/MainMenuImage(Placeholder).jpeg" id="1_cdkru"]
-[ext_resource type="PackedScene" uid="uid://p3bqnieji3ew" path="res://Scripts/Menus/SubMenus/JoinMenu.tscn" id="3_sg7ab"]
+[ext_resource type="PackedScene" uid="uid://p3bqnieji3ew" path="res://Scenes/MainMenu/SubMenus/JoinMenu.tscn" id="3_sg7ab"]
+[ext_resource type="PackedScene" uid="uid://bbkiorgbwykyj" path="res://Scenes/MainMenu/SubMenus/CreateMenu.tscn" id="4_kpx3y"]
 
 [node name="MainMenu" type="Control" unique_id=1034814460]
 layout_mode = 3
@@ -51,3 +52,14 @@ layout_mode = 1
 offset_left = 6.0
 offset_right = 117.0
 offset_bottom = 62.0
+
+[node name="CreateMenu" parent="." unique_id=2071199363 instance=ExtResource("4_kpx3y")]
+visible = false
+layout_mode = 1
+
+[node name="ErrorLabel" type="Label" parent="." unique_id=187243555]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 510.0
+offset_right = 272.0
+offset_bottom = 533.0
