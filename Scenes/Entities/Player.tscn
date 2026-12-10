@@ -4,12 +4,8 @@
 [ext_resource type="AudioStream" uid="uid://dpb4nk3a5qj8l" path="res://Sounds/Player/Steps.ogg" id="2_v402d"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xrivr"]
-radius = 0.1
-height = 0.5
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_xrivr"]
-radius = 0.1
-height = 0.5
 
 [node name="Player" type="CharacterBody3D" unique_id=581787039]
 script = ExtResource("1_3kvya")
@@ -20,10 +16,8 @@ jumpForce = 5.0
 desaceleration = 10.0
 
 [node name="PlayerHead" type="Camera3D" parent="." unique_id=4713914]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1394389, -0.059717357)
-current = true
-fov = 16.88694
-far = 5.0
+transform = Transform3D(-0.999723, 0, 0.023536026, 0, 1, 0, -0.023536026, 0, -0.999723, 0, 0.1394389, 0.079418)
+keep_aspect = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1481210525]
 shape = SubResource("CapsuleShape3D_xrivr")
@@ -32,3 +26,7 @@ shape = SubResource("CapsuleShape3D_xrivr")
 mesh = SubResource("CapsuleMesh_xrivr")
 
 [node name="PSP" type="AudioStreamPlayer" parent="." unique_id=507634656]
+
+[node name="PlayerName" type="Label3D" parent="." unique_id=1402135484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2894318, -0.032466352)
+text = "Pedro"

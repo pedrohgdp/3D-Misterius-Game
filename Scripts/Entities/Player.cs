@@ -1,4 +1,5 @@
 using Godot;
+using PlayerTypes;
 using System;
 
 public partial class Player : CharacterBody3D
@@ -24,14 +25,21 @@ public partial class Player : CharacterBody3D
 	private float smoothSpeed = 40.0f;
 
 	// Player infos ( gun, inventory etc... ) ------------------------------------
-	private String playerName;
-	private int playerId;
+	private String playerName { get; set; }
+	private int playerId { get; set; }
 	[Export]
-	private int playerLife; 
+	private int playerLife { get; set; }
+	[Export]
+	private int NetworkId { get; set; }
+
+	private PlayerProfession playerProfession;
+
+	private PlayerType playerType;
+	// -------------------
  
 	// Player Nodes
 	private Camera3D head;
-	private Label playerNameLabel;
+	private Label3D playerNameLabel;
 
 	//Player input
 	private float horizontalInput = 0.0f;
@@ -68,10 +76,18 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
-		
+
 		playerSoundPlayer.Stream = playerSteps;
 		playerSoundPlayer.VolumeDb = 10;
 		playerSoundPlayer.Stop();
+
+		playerNameLabel = GetNode<Label3D>("PlayerName");
+		if(playerNameLabel == null)
+		{
+			GD.PushError("FATAL ERROR: playerNameLabel does not exist!");
+			GetTree().Quit(1);
+			return;
+		}
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -93,7 +109,7 @@ public partial class Player : CharacterBody3D
 
 		float x_axis = Input.GetAxis("left", "right");
 		float z_axis = Input.GetAxis("front", "back");
-
+		
 		Vector3 dir = (Transform.Basis * new Vector3(x_axis, 0, z_axis)).Normalized();
 
 		if(dir != Vector3.Zero){
@@ -133,13 +149,14 @@ public partial class Player : CharacterBody3D
 	
 	public override void _Input(InputEvent @event)
 	{
-		// SAVE CAMERA MOTION
+		// SAVE CAMERA MOTIONd
 		if(@event is InputEventMouseMotion mouseMotion){
 			horizontalInput -= mouseMotion.Relative.X * mouseSens;
 			verticalInput -= mouseMotion.Relative.Y * mouseSens;
 
 			//Clamp in -85 and 85 the vertical, to camera not flip.
-			verticalInput = Mathf.Clamp(verticalInput, Mathf.DegToRad(-85f), Mathf.DegToRad(85f));
+			verticalInput = Mathf.Clamp(verticalInput, Mathf.DegToRad(-65f), Mathf.DegToRad(65f));
 		}
 	}
+
 }
