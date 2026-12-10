@@ -1,15 +1,28 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public partial class World : Node
 {
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-	}
+	private PackedScene playerScene = GD.Load<PackedScene>("res://Scenes/Entities/Player.tscn");
+	
+	private Dictionary<int, Player> players = new();
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
+	public void RemovePlayer(int peerId)
 	{
+		if (!players.TryGetValue(peerId, out Player player))
+			return;
+			
+		players.Remove(peerId);
+		player.QueueFree();
+	}
+	
+	public void Initialize(int hostId){
+		if(players.ContainsKey(hostId)) return;
+
+		Player player = playerScene.Instantiate<Player>();
+		player.SetMultiplayerAuthority(hostId);
+		players.Add(hostId, player);
+		AddChild(player);
 	}
 }

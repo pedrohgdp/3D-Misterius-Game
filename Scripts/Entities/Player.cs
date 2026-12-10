@@ -152,6 +152,8 @@ public partial class Player : CharacterBody3D
 	
 	public override void _Input(InputEvent @event)
 	{
+		if (!IsMultiplayerAuthority()) return;
+		
 		// SAVE CAMERA MOTIONd
 		if(@event is InputEventMouseMotion mouseMotion){
 			horizontalInput -= mouseMotion.Relative.X * mouseSens;

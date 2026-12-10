@@ -51,7 +51,20 @@ public partial class GameController : Node
 	}
 
 	public void InstantiateWorld(bool isHost){
+		world = worldScene.Instantiate<World>();
 
+		AddChild(world);
+
+		int id = (int) Multiplayer.GetUniqueId();
+		
+		if(!isHost){
+			//Pede para entrar
+			//Servidor cria jogador usando id
+			//Avisa para todos atualizar a lista de jogador
+			return;
+		}
+		world.Initialize(id);
+		mainMenu.QueueFree();
 	}
 
 	public void OnConnectedToServer(){

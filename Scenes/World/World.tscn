@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://b85r0lpaw1ydd"]
 
-[ext_resource type="PackedScene" uid="uid://d0wfy0aujvwd4" path="res://Scenes/Entities/Player.tscn" id="1_0nbjp"]
 [ext_resource type="Script" uid="uid://beg5nbpnhgi70" path="res://Scripts/Game/World.cs" id="1_xf6vi"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_13qdw"]
@@ -38,13 +37,6 @@ light_color = Color(1, 1, 0.83137256, 1)
 light_energy = 0.366
 light_volumetric_fog_energy = 0.95
 shadow_enabled = true
-
-[node name="Player" parent="." unique_id=581787039 instance=ExtResource("1_0nbjp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.684098, 0)
-jumpForce = 15.0
-mouseSens = 0.001
-smoothSpeed = 50.0
-playerLife = 100
 
 [node name="Area3D" type="StaticBody3D" parent="." unique_id=50671818]
 
