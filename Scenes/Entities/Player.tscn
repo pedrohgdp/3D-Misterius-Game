@@ -19,7 +19,7 @@ properties/2/spawn = true
 properties/2/replication_mode = 1
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_agccv"]
-properties/0/path = NodePath("..:playerLife")
+properties/0/path = NodePath(".:playerLife")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
@@ -47,9 +47,8 @@ mesh = SubResource("CapsuleMesh_xrivr")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2894318, -0.032466352)
 text = "Pedro"
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=509830759]
+[node name="walkSync" type="MultiplayerSynchronizer" parent="." unique_id=509830759]
 replication_config = SubResource("SceneReplicationConfig_v402d")
 
-[node name="ServerSync" type="MultiplayerSynchronizer" parent="." unique_id=1741858043]
-root_path = NodePath("../MultiplayerSynchronizer")
+[node name="statsSync" type="MultiplayerSynchronizer" parent="." unique_id=1741858043]
 replication_config = SubResource("SceneReplicationConfig_agccv")

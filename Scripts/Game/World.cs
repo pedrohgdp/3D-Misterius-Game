@@ -9,18 +9,18 @@ public partial class World : Node
 	
 	private Dictionary<int, Player> players = new();
 
-    private void CreatePlayer(int id)
-    {
-        if (players.ContainsKey(id))
-            return;
+	private void CreatePlayer(int id)
+	{
+		if (players.ContainsKey(id))
+			return;
 
-        Player player = playerScene.Instantiate<Player>();
-        player.SetMultiplayerAuthority(id);
+		Player player = playerScene.Instantiate<Player>();
+		player.SetMultiplayerAuthority(id);
 		player.GetNode("ServerSync").SetMultiplayerAuthority(1);
-        players.Add(id, player);
+		players.Add(id, player);
 		player.Name = id.ToString();
-        AddChild(player);
-    }
+		AddChild(player);
+	}
 
 	public void RemovePlayer(int peerId)
 	{
@@ -48,8 +48,8 @@ public partial class World : Node
 	public void UpdatePlayers(int[] ids)
 	{
 		foreach (int id in ids)
-        {
-            CreatePlayer(id);
-        }
+		{
+			CreatePlayer(id);
+		}
 	}
 }

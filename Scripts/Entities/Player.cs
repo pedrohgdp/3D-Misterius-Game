@@ -27,15 +27,20 @@ public partial class Player : CharacterBody3D
 
 	// Player infos ( gun, inventory etc... ) ------------------------------------
 	private String playerName { get; set; }
+
 	private int playerId { get; set; }
+
 	[Export]
 	private int playerLife { get; set; }
+
 	[Export]
 	private int NetworkId { get; set; }
 
 	private PlayerProfession playerProfession;
+
 	private PlayerType playerType;
 
+	//Variables that is replicate by the server
 	[Export] private Vector3 netPosition;
 	[Export] private float netRotationY;
 	[Export] private bool walking;
@@ -44,6 +49,8 @@ public partial class Player : CharacterBody3D
 	// Player Nodes
 	private Camera3D head;
 	private Label3D playerNameLabel;
+	private MultiplayerSynchronizer walkSync;
+	private MultiplayerSynchronizer statsSync;
 
 	//Player input
 	private float horizontalInput = 0.0f;
@@ -94,17 +101,60 @@ public partial class Player : CharacterBody3D
 			return;
 		}
 
+		walkSync = GetNodeOrNull<MultiplayerSynchronizer>("walkSync");
+		if(walkSync == null){
+			GD.PushError("FATAL ERROR: walkSync does not exist!");
+			GetTree().Quit(1);
+			return;
+		}
+
+		statsSync = GetNodeOrNull<MultiplayerSynchronizer>("statsSync");
+		if(walkSync == null){
+			GD.PushError("FATAL ERROR: statsSync does not exist!");
+			GetTree().Quit(1);
+			return;
+		}
+
+		ConfigSyncs();
+
+		AddChild(walkSync);
+		AddChild(statsSync);
+
 		playerNameLabel.Visible = !IsMultiplayerAuthority();
 
 		netPosition = Position;
 		netRotationY = Rotation.Y;
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
+	public void ConfigSyncs(){
+		var configWalk = new SceneReplicationConfig();
+		var configStats = new SceneReplicationConfig();
+
+		var propWalk = NodePath(".:walking");
+		configWalk.AddProperty(propWalk);
+		configWalk.PropertySetReplicationMode(propWalk, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configWalk.PropertySetSpawn(propWalk, true);
+
+		var netPositionProp = NodePath(".:netPosition");
+		configWalk.AddProperty(netPositionProp);
+		configWalk.PropertySetReplicationMode(netPositionProp, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configWalk.PropertySetSpawn(netPositionProp, true);
+
+		var netRotationYProp = NodePath(".:netRotationY");
+		configWalk.AddProperty(netRotationYProp);
+		configWalk.PropertySetReplicationMode(netRotationYProp, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configWalk.PropertySetSpawn(netRotationYProp, true);
+
+		var playerLifeProp = NodePath(".:playerLife");
+		configStats.AddProperty(playerLifeProp);
+		configStats.PropertySetReplicationMode(playerLifeProp, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configStats.PropertySetSpawn(playerLifeProp, true);
+
+		walkSync.ReplicationConfig = configWalk;
+		statsSync.ReplicationConfig = configStats;
+					
 	}
-	
+
 	public override void _PhysicsProcess(double delta){
 		if (!IsMultiplayerAuthority())
 		{
