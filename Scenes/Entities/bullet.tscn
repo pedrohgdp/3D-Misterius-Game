@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://d1p7120mod2kl"]
+
+[ext_resource type="PackedScene" uid="uid://c1g88xx0q4utt" path="res://Assets/3Ds/Bullet.glb" id="1_evv7v"]
+[ext_resource type="Script" uid="uid://2htacr310phe" path="res://Scripts/Entities/Bullet.cs" id="2_i81ln"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xrivr"]
+height = 5.5
+radius = 1.2
+
+[node name="Bullet" unique_id=1840132776 instance=ExtResource("1_evv7v")]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
+script = ExtResource("2_i81ln")
+
+[node name="Area3D" type="Area3D" parent="." index="1" unique_id=42757466]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0" unique_id=1670486940]
+transform = Transform3D(0.99992347, -0.007975579, 0.009463349, 0.009528622, 0.008186199, -0.99992114, 0.007897547, 0.99993485, 0.008261554, 0, -0.023140669, 1.1863177)
+shape = SubResource("CylinderShape3D_xrivr")
+
+[node name="RayCast3D" type="RayCast3D" parent="." index="2" unique_id=2055728493]
+transform = Transform3D(-0.005841385, 0, -0.99998295, 0, 1, 0, 0.99998295, 0, -0.005841385, 0, 0.019297004, 3.3727903)
+target_position = Vector3(1, 0, 0)

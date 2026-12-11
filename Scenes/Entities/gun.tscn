@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://jpodimmi5nsk"]
+
+[ext_resource type="PackedScene" uid="uid://b3iuq7gy12csc" path="res://Assets/3Ds/Gun.glb" id="1_nuux8"]
+[ext_resource type="Script" uid="uid://dv2sukxrpyqlq" path="res://Scripts/Entities/Gun.cs" id="2_ul67m"]
+
+[node name="RootScene" unique_id=1812903121 instance=ExtResource("1_nuux8")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+script = ExtResource("2_ul67m")
+
+[node name="Skeleton3D" parent="RootNode/PistolArmature" parent_id_path=PackedInt32Array(1667769834) index="0" unique_id=2023913650]
+bones/0/rotation = Quaternion(0.5, 0.5000001, 0.49999988, 0.49999997)
+
+[node name="Slide" parent="RootNode/PistolArmature/Skeleton3D" index="0" unique_id=1705092537]
+transform = Transform3D(0.9999999, 2.68221e-07, 3.5762775e-07, 3.874302e-07, -1.04470374e-07, -0.99999994, -2.3841864e-07, 0.99999994, -1.6407508e-07, -7.450581e-09, 8.6765795e-09, -0.047417603)
+
+[node name="Trigger" parent="RootNode/PistolArmature/Skeleton3D" index="1" unique_id=578762511]
+transform = Transform3D(3.3795087e-07, -3.1811905e-07, 0.99999994, 1, 1.1015668e-07, -3.0814846e-07, -5.0551957e-08, 0.99999994, 3.479214e-07, 0.018615566, -6.5331005e-05, -0.026938897)
+
+[node name="Magazine" parent="RootNode/PistolArmature/Skeleton3D" index="2" unique_id=575747583]
+transform = Transform3D(1.6401256e-07, -0.9477579, 0.3189903, 1, 1.0009963e-07, -1.2332659e-07, 1.4455752e-07, 0.31899026, 0.9477579, 0.05310378, -9.239379e-05, -0.04988166)

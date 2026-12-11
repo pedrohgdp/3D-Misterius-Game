@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://qfq8b2r6newi" path="res://Scripts/Entities/Player.cs" id="1_3kvya"]
 [ext_resource type="AudioStream" uid="uid://0u3on3ph1sm5" path="res://Sounds/Player/Steps.ogg" id="2_v402d"]
+[ext_resource type="PackedScene" uid="uid://jpodimmi5nsk" path="res://Scenes/Entities/gun.tscn" id="3_agccv"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xrivr"]
 
@@ -26,14 +27,16 @@ properties/0/replication_mode = 1
 [node name="Player" type="CharacterBody3D" unique_id=581787039]
 script = ExtResource("1_3kvya")
 playerSteps = ExtResource("2_v402d")
-playerVelocity = 5.0
-gravity = -40.0
-jumpForce = 5.0
-desaceleration = 10.0
 
 [node name="PlayerHead" type="Camera3D" parent="." unique_id=4713914]
 transform = Transform3D(-0.999723, 0, 0.023536026, 0, 1, 0, -0.023536026, 0, -0.999723, 0, 0.1394389, 0.079418)
 keep_aspect = 0
+
+[node name="Mao" type="Node3D" parent="PlayerHead" unique_id=370058842]
+transform = Transform3D(-0.999723, 0, -0.023536026, 0, 1, 0, 0.023536026, 0, -0.999723, 0.5237814, -0.49699363, 0.06710887)
+
+[node name="RootScene" parent="PlayerHead/Mao" unique_id=1812903121 instance=ExtResource("3_agccv")]
+transform = Transform3D(-0.003519075, 0, -0.09993806, 0, 0.1, 0, 0.09993806, 0, -0.003519075, 0, 0, 1.2350123)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1481210525]
 shape = SubResource("CapsuleShape3D_xrivr")

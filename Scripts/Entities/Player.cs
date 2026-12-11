@@ -39,6 +39,8 @@ public partial class Player : CharacterBody3D
 	private PlayerProfession playerProfession;
 
 	private PlayerType playerType;
+	
+	private Gun gun;
 
 	//Variables that is replicate by the server
 	[Export] private Vector3 netPosition;
@@ -100,25 +102,24 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
-
-		walkSync = GetNodeOrNull<MultiplayerSynchronizer>("walkSync");
-		if(walkSync == null){
-			GD.PushError("FATAL ERROR: walkSync does not exist!");
+		
+		gun = GetNodeOrNull<Gun>("PlayerHead/Mao/RootScene");
+		if(gun == null){
+			GD.PushError("FATAL ERROR: gun does not exist!");
 			GetTree().Quit(1);
 			return;
 		}
-
-		statsSync = GetNodeOrNull<MultiplayerSynchronizer>("statsSync");
-		if(walkSync == null){
-			GD.PushError("FATAL ERROR: statsSync does not exist!");
-			GetTree().Quit(1);
-			return;
-		}
+		
+		walkSync = new MultiplayerSynchronizer { Name = "walkSync" };
+		statsSync = new MultiplayerSynchronizer { Name = "statsSync" };
 
 		ConfigSyncs();
-
+	
 		AddChild(walkSync);
 		AddChild(statsSync);
+		
+		walkSync.SetMultiplayerAuthority(GetMultiplayerAuthority());
+		statsSync.SetMultiplayerAuthority(1);    
 
 		playerNameLabel.Visible = !IsMultiplayerAuthority();
 
@@ -130,24 +131,24 @@ public partial class Player : CharacterBody3D
 		var configWalk = new SceneReplicationConfig();
 		var configStats = new SceneReplicationConfig();
 
-		var propWalk = NodePath(".:walking");
+		var propWalk = new NodePath(".:walking");
 		configWalk.AddProperty(propWalk);
-		configWalk.PropertySetReplicationMode(propWalk, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configWalk.PropertySetReplicationMode(propWalk, SceneReplicationConfig.ReplicationMode.Always);
 		configWalk.PropertySetSpawn(propWalk, true);
 
-		var netPositionProp = NodePath(".:netPosition");
+		var netPositionProp = new NodePath(".:netPosition");
 		configWalk.AddProperty(netPositionProp);
-		configWalk.PropertySetReplicationMode(netPositionProp, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configWalk.PropertySetReplicationMode(netPositionProp, SceneReplicationConfig.ReplicationMode.Always);
 		configWalk.PropertySetSpawn(netPositionProp, true);
 
-		var netRotationYProp = NodePath(".:netRotationY");
+		var netRotationYProp = new NodePath(".:netRotationY");
 		configWalk.AddProperty(netRotationYProp);
-		configWalk.PropertySetReplicationMode(netRotationYProp, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configWalk.PropertySetReplicationMode(netRotationYProp, SceneReplicationConfig.ReplicationMode.Always);
 		configWalk.PropertySetSpawn(netRotationYProp, true);
 
-		var playerLifeProp = NodePath(".:playerLife");
+		var playerLifeProp = new NodePath(".:playerLife");
 		configStats.AddProperty(playerLifeProp);
-		configStats.PropertySetReplicationMode(playerLifeProp, SceneReplicationConfig.REPLICATION_MODE_ALWAYS);
+		configStats.PropertySetReplicationMode(playerLifeProp, SceneReplicationConfig.ReplicationMode.Always);
 		configStats.PropertySetSpawn(playerLifeProp, true);
 
 		walkSync.ReplicationConfig = configWalk;
@@ -231,6 +232,11 @@ public partial class Player : CharacterBody3D
 	{
 		if (!IsMultiplayerAuthority()) return;
 		
+		if(@event is InputEventMouseButton mouseEventClick){
+			if(mouseEventClick.ButtonIndex == MouseButton.Left && mouseEventClick.Pressed){
+				gun.Shoot();
+			}
+		}
 		// SAVE CAMERA MOTIONd
 		if(@event is InputEventMouseMotion mouseMotion){
 			horizontalInput -= mouseMotion.Relative.X * mouseSens;

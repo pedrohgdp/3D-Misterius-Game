@@ -16,7 +16,6 @@ public partial class World : Node
 
 		Player player = playerScene.Instantiate<Player>();
 		player.SetMultiplayerAuthority(id);
-		player.GetNode("ServerSync").SetMultiplayerAuthority(1);
 		players.Add(id, player);
 		player.Name = id.ToString();
 		AddChild(player);
