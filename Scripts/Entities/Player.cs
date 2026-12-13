@@ -12,17 +12,15 @@ public partial class Player : CharacterBody3D
 
 	// Player Configs -----------------------------
 	[Export]
-	private float playerVelocity = 0.0f;
+	private float playerVelocity = 15.0f;
 	[Export]
-	private float gravity = 0.0f;
+	private float gravity = -50.0f;
 	[Export]
-	private float jumpForce = 0.0f;
+	private float jumpForce = 20.0f;
 	[Export]
-	private float desaceleration = 0.0f;
+	private float desaceleration = 15.0f;
 	[Export]
-	private float mouseSens = 0.00010f;
-	[Export]
-	private float smoothSpeed = 40.0f;
+	private float mouseSens = 0.001f;
 
 
 	// Player infos ( gun, inventory etc... ) ------------------------------------
@@ -58,9 +56,10 @@ public partial class Player : CharacterBody3D
 	private float horizontalInput = 0.0f;
 	private float verticalInput = 0.0f;
 	
-
 	// Others
 	private AudioStreamPlayer playerSoundPlayer;
+
+	private Label aim;
 	
 	public override void _Ready()
 	{
@@ -122,6 +121,25 @@ public partial class Player : CharacterBody3D
 		statsSync.SetMultiplayerAuthority(1);    
 
 		playerNameLabel.Visible = !IsMultiplayerAuthority();
+
+		// AIM ---------------------
+		CanvasLayer canvas = new CanvasLayer();
+
+		aim = new Label();
+		aim.Text = ".";
+		aim.AddThemeFontSizeOverride("font_size", 20);
+		aim.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.5f));
+		aim.HorizontalAlignment = HorizontalAlignment.Center;
+		aim.VerticalAlignment = VerticalAlignment.Center;
+		aim.MouseFilter = Control.MouseFilterEnum.Ignore;
+
+		aim.SetAnchorsPreset(Control.LayoutPreset.Center);
+		aim.GrowHorizontal = Control.GrowDirection.Both;
+		aim.GrowVertical = Control.GrowDirection.Both;
+
+		canvas.AddChild(aim);
+		AddChild(canvas);
+		canvas.Visible = IsMultiplayerAuthority();
 
 		netPosition = Position;
 		netRotationY = Rotation.Y;
@@ -195,18 +213,6 @@ public partial class Player : CharacterBody3D
 		walking = IsOnFloor() && GetRealVelocity().Length() > 0.1f;
 		UpdateEffects();
 
-		// BODY MOVIMENTATION IN Y
-		Quaternion currentBodyQuaternion = Transform.Basis.GetRotationQuaternion();
-		Quaternion targetBodyQuaternion = new Quaternion(Vector3.Up, horizontalInput);
-		Quaternion smoothQuaternion = currentBodyQuaternion.Slerp(targetBodyQuaternion, (float) (delta * smoothSpeed)).Normalized();
-		Transform = new Transform3D(new Basis(smoothQuaternion), Transform.Origin);
-		
-		// CAMERA MOVIMENTATION IN X
-		Quaternion currentHeadQuaternion = head.Transform.Basis.GetRotationQuaternion();
-		Quaternion targetHeadQuaternion = new Quaternion(Vector3.Right, verticalInput);
-		Quaternion smoothHeadQuaternion = currentHeadQuaternion.Slerp(targetHeadQuaternion, (float) (delta * smoothSpeed)).Normalized();
-		head.Transform = new Transform3D(new Basis(smoothHeadQuaternion), head.Transform.Origin);
-
 		netPosition = Position;
 		netRotationY = Rotation.Y;
 	}
@@ -234,16 +240,17 @@ public partial class Player : CharacterBody3D
 		
 		if(@event is InputEventMouseButton mouseEventClick){
 			if(mouseEventClick.ButtonIndex == MouseButton.Left && mouseEventClick.Pressed){
-				gun.Shoot();
+				gun.Shoot(aim.Position, head);
 			}
 		}
 		// SAVE CAMERA MOTIONd
 		if(@event is InputEventMouseMotion mouseMotion){
 			horizontalInput -= mouseMotion.Relative.X * mouseSens;
 			verticalInput -= mouseMotion.Relative.Y * mouseSens;
-
-			//Clamp in -85 and 85 the vertical, to camera not flip.
 			verticalInput = Mathf.Clamp(verticalInput, Mathf.DegToRad(-65f), Mathf.DegToRad(65f));
+
+			Rotation = new Vector3(0, horizontalInput, 0);
+			head.Rotation = new Vector3(verticalInput, 0, 0);
 		}
 	}
 

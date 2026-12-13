@@ -44,7 +44,7 @@ public partial class Bullet : Node3D
 			}
 		}
 		
-		Position += BulletDir * bulletVelocity * (float) delta;
+		GlobalPosition += BulletDir * bulletVelocity * (float) delta;
 	}
 	
 	private void OnBodyEntered(Node3D body){
