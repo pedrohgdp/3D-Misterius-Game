@@ -31,7 +31,7 @@ public partial class World : Node
 		int id = int.Parse(player.Name);
 		players[id] = player;
 		player.setNetworkId(id);
-		player.OnPlayerDie += OnChangeDieScene;
+		player.OnPlayerDie += () => OnPlayerDied(id);
 	}
 
 	private void OnChildExiting(Node node)
@@ -81,13 +81,31 @@ public partial class World : Node
 		Rpc(nameof(UpdatePlayerStats), ids, professions, types);
 	}
 	
-	public void OnChangeDieScene()
+	private void OnPlayerDied(int id)
 	{
-		if(!IsMultiplayerAuthority()) return;
+		if (!Multiplayer.IsServer()) return;
 
-		deathScreen = deathScene.Instantiate();
-		AddChild(deathScreen);
-		QueueFree();
+		if (id == 1) // o host morreu
+		{
+			EndMatch();
+			return;
+		}
+
+		RpcId(id, MethodName.ShowDeathScreen);
+
+		if (players.TryGetValue(id, out Player player))
+		{
+			players.Remove(id);
+			player.QueueFree();
+		}
+	}
+
+	private async void EndMatch()
+	{
+		Rpc(MethodName.ReturnToMenu);
+
+		await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+		ReturnToMenu();
 	}
 
 	// RPC METHODS
@@ -111,6 +129,25 @@ public partial class World : Node
 
 			GD.Print("Profession e type: ", player.getPlayerProfession(), player.getPlayerType());
 		}
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority,
+     TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void ReturnToMenu()
+	{
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+		Multiplayer.MultiplayerPeer.Close();
+		Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+		GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true,
+		TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void ShowDeathScreen()
+	{
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+		deathScreen = deathScene.Instantiate();
+		AddChild(deathScreen);
 	}
 
 }
