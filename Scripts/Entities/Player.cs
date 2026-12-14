@@ -55,8 +55,6 @@ public partial class Player : CharacterBody3D
 	// Player Nodes
 	private Camera3D head;
 	private Label3D playerNameLabel;
-	private MultiplayerSynchronizer walkSync;
-	private MultiplayerSynchronizer statsSync;
 
 	//Player input
 	private float horizontalInput = 0.0f;
@@ -122,17 +120,6 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
-		
-		walkSync = new MultiplayerSynchronizer { Name = "walkSync" };
-		statsSync = new MultiplayerSynchronizer { Name = "statsSync" };
-
-		ConfigSyncs();
-	
-		AddChild(walkSync);
-		AddChild(statsSync);
-		
-		walkSync.SetMultiplayerAuthority(GetMultiplayerAuthority());
-		statsSync.SetMultiplayerAuthority(1);    
 
 		playerNameLabel.Visible = !IsMultiplayerAuthority();
 
@@ -157,35 +144,6 @@ public partial class Player : CharacterBody3D
 
 		netPosition = Position;
 		netRotationY = Rotation.Y;
-	}
-
-	public void ConfigSyncs(){
-		var configWalk = new SceneReplicationConfig();
-		var configStats = new SceneReplicationConfig();
-
-		var propWalk = new NodePath(".:walking");
-		configWalk.AddProperty(propWalk);
-		configWalk.PropertySetReplicationMode(propWalk, SceneReplicationConfig.ReplicationMode.Always);
-		configWalk.PropertySetSpawn(propWalk, true);
-
-		var netPositionProp = new NodePath(".:netPosition");
-		configWalk.AddProperty(netPositionProp);
-		configWalk.PropertySetReplicationMode(netPositionProp, SceneReplicationConfig.ReplicationMode.Always);
-		configWalk.PropertySetSpawn(netPositionProp, true);
-
-		var netRotationYProp = new NodePath(".:netRotationY");
-		configWalk.AddProperty(netRotationYProp);
-		configWalk.PropertySetReplicationMode(netRotationYProp, SceneReplicationConfig.ReplicationMode.Always);
-		configWalk.PropertySetSpawn(netRotationYProp, true);
-
-		var playerLifeProp = new NodePath(".:playerLife");
-		configStats.AddProperty(playerLifeProp);
-		configStats.PropertySetReplicationMode(playerLifeProp, SceneReplicationConfig.ReplicationMode.Always);
-		configStats.PropertySetSpawn(playerLifeProp, true);
-
-		walkSync.ReplicationConfig = configWalk;
-		statsSync.ReplicationConfig = configStats;
-					
 	}
 
 	public override void _PhysicsProcess(double delta){

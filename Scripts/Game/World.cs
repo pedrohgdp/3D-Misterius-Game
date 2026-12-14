@@ -63,11 +63,11 @@ public partial class World : Node
 
 		Rpc(nameof(UpdatePlayerStats), ids, types);
 	}
-
+	
 	public void OnChangeDieScene()
 	{
 		if(!IsMultiplayerAuthority()) return;
-		
+
 		deathScreen = deathScene.Instantiate();
 		AddChild(deathScreen);
 		QueueFree();

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ltomwiswtj1m"]
 
 [ext_resource type="Texture2D" uid="uid://872oaooi6m46" path="res://Assets/DeathScreen/Death.jpeg" id="1_7ebou"]
+[ext_resource type="Script" uid="uid://crant3uor6du3" path="res://Scripts/Menus/DeathScene.cs" id="1_ctq5y"]
 
 [node name="Death" type="Control" unique_id=593648214]
 layout_mode = 3
@@ -9,6 +10,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_ctq5y")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1524925373]
 layout_mode = 1
