@@ -146,6 +146,13 @@ public partial class Player : CharacterBody3D
 		netRotationY = Rotation.Y;
 	}
 
+	public override void _EnterTree()
+	{
+		SetMultiplayerAuthority(int.Parse(Name));
+
+		GetNode<MultiplayerSynchronizer>("statsSync").SetMultiplayerAuthority(1);
+	}
+
 	public override void _PhysicsProcess(double delta){
 		if (!IsMultiplayerAuthority())
 		{
