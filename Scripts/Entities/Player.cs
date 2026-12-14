@@ -253,7 +253,6 @@ public partial class Player : CharacterBody3D
 
 	public void TakeDamage(int damage)
 	{
-		GD.Print($"[peer {Multiplayer.GetUniqueId()}] TakeDamage chamado");
 		if (!Multiplayer.IsServer()) return;
 		playerLife = Mathf.Max(playerLife - damage, 0);
 		GD.Print("Player: ", NetworkId, "Life: ", playerLife);

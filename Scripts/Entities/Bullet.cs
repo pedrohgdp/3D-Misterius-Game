@@ -52,13 +52,11 @@ public partial class Bullet : Node3D
 	
 	private void OnBodyEntered(Node3D body){
 		GD.Print($"[peer {Multiplayer.GetUniqueId()}] bala bateu em {body.Name} ({body.GetType().Name})");
-		if(body.IsInGroup("Player")){
-			GD.Print($"[peer {Multiplayer.GetUniqueId()}] bala bateu em {body.Name} ({body.GetType().Name})");
-			var player = (Player) body;
+		if(body is Player player){
 			if(player.IsMultiplayerAuthority()) return;
-			player.TakeDamage(dmg);
+
+			GD.Print("vou chamar TakeDamage");
 			player.RpcId(1, Player.MethodName.RequestDamage, dmg);
-			QueueFree();
 		}
 		
 		QueueFree();
