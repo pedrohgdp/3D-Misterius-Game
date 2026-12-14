@@ -18,20 +18,37 @@ public partial class World : Node
 	private Boolean hasShooter { get; set; } = false;
 	// TYPES ------------
 
-	private void CreatePlayer(int id)
+	public override void _Ready()
 	{
-		if (players.ContainsKey(id))
-			return;
+		ChildEnteredTree += OnChildEntered;
+		ChildExitingTree += OnChildExiting;
+	}
+	
+	private void OnChildEntered(Node node)
+	{
+		if (node is not Player player) return;
 
-		Player player = playerScene.Instantiate<Player>();
-		player.SetMultiplayerAuthority(id);
-		players.Add(id, player);
-		player.OnPlayerDie += OnChangeDieScene;
+		int id = int.Parse(player.Name);
+		players[id] = player;
 		player.setNetworkId(id);
-		player.Name = id.ToString();
-		AddChild(player);
+		player.OnPlayerDie += OnChangeDieScene;
 	}
 
+	private void OnChildExiting(Node node)
+	{
+		if (node is Player player)
+			players.Remove(int.Parse(player.Name));
+	}
+
+	private void CreatePlayer(int id)
+	{
+		if (players.ContainsKey(id)) return;
+
+		Player player = playerScene.Instantiate<Player>();
+		player.Name = id.ToString();
+		AddChild(player, true);
+	}
+	
 	public void RemovePlayer(int peerId)
 	{
 		if (!players.TryGetValue(peerId, out Player player))
@@ -59,9 +76,9 @@ public partial class World : Node
 
 		int[] types = players.Values.Select(p => (int)p.getPlayerType()).ToArray();
 		
-		int[] profession = players.Values.Select(p => (int)p.getPlayerProfession()).ToArray();
+		int[] professions = players.Values.Select(p => (int)p.getPlayerProfession()).ToArray();
 
-		Rpc(nameof(UpdatePlayerStats), ids, types);
+		Rpc(nameof(UpdatePlayerStats), ids, professions, types);
 	}
 	
 	public void OnChangeDieScene()
@@ -78,18 +95,7 @@ public partial class World : Node
 	public void RequestJoin()
 	{
 		if (!Multiplayer.IsServer()) return;
-
 		CreatePlayer(Multiplayer.GetRemoteSenderId());
-		Rpc(nameof(UpdatePlayers), players.Keys.ToArray());
-	}
-
-	[Rpc(MultiplayerApi.RpcMode.Authority)]
-	public void UpdatePlayers(int[] ids)
-	{
-		foreach (int id in ids)
-		{
-			CreatePlayer(id);
-		}
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]

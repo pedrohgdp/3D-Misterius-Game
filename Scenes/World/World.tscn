@@ -101,3 +101,7 @@ light_color = Color(1, 0.4862745, 0.13725491, 1)
 omni_range = 1.454
 omni_attenuation = -0.188
 omni_shadow_mode = 0
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1048007694]
+_spawnable_scenes = PackedStringArray("uid://d0wfy0aujvwd4")
+spawn_path = NodePath("..")
