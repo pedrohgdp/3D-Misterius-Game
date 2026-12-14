@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://qfq8b2r6newi" path="res://Scripts/Entities/Player.cs" id="1_3kvya"]
 [ext_resource type="AudioStream" uid="uid://0u3on3ph1sm5" path="res://Sounds/Player/Steps.ogg" id="2_v402d"]
 [ext_resource type="PackedScene" uid="uid://jpodimmi5nsk" path="res://Scenes/Entities/gun.tscn" id="3_agccv"]
+[ext_resource type="AudioStream" uid="uid://dbpf5kl7hk6py" path="res://Sounds/Gun/fireShoot.ogg" id="3_g4oe6"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xrivr"]
 
@@ -27,6 +28,7 @@ properties/0/replication_mode = 1
 [node name="Player" type="CharacterBody3D" unique_id=581787039]
 script = ExtResource("1_3kvya")
 playerSteps = ExtResource("2_v402d")
+gunSound = ExtResource("3_g4oe6")
 
 [node name="PlayerHead" type="Camera3D" parent="." unique_id=4713914]
 transform = Transform3D(-0.999723, 0, 0.023536026, 0, 1, 0, -0.023536026, 0, -0.999723, 0, 0.1394389, 0.079418)

@@ -1,4 +1,5 @@
 using Godot;
+using PlayerTypes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,8 +7,14 @@ using System.Linq;
 public partial class World : Node
 {
 	private PackedScene playerScene = GD.Load<PackedScene>("res://Scenes/Entities/Player.tscn");
-	
 	private Dictionary<int, Player> players = new();
+
+	//TYPES -------------
+	private Boolean hasAssasin { get; set; } = false;
+	private Boolean hasCs { get; set; } = false;
+	private Boolean hasHealer { get; set; } = false;
+	private Boolean hasShooter { get; set; } = false;
+	// TYPES ------------
 
 	private void CreatePlayer(int id)
 	{
@@ -34,6 +41,26 @@ public partial class World : Node
 		CreatePlayer(Id);
 	}
 
+	public void SetPlayersTypes()
+	{
+		foreach (var p in players)
+		{
+			Player player = p.Value;
+			hasAssasin = player.SetFirstPlayerType(hasAssasin);
+		}
+
+		Player.SetFirstPlayerProfession(players);
+
+		int[] ids = players.Keys.ToArray();
+
+		int[] types = players.Values.Select(p => (int)p.getPlayerType()).ToArray();
+		
+		int[] profession = players.Values.Select(p => (int)p.getPlayerProfession()).ToArray();
+
+		Rpc(nameof(UpdatePlayerStats), ids, types);
+	}
+
+	// RPC METHODS
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
 	public void RequestJoin()
 	{
@@ -51,4 +78,20 @@ public partial class World : Node
 			CreatePlayer(id);
 		}
 	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	public void UpdatePlayerStats(int[] ids, int[] professions, int[] types)
+	{
+		for (int i = 0; i < ids.Length; i++)
+		{
+			if (players.TryGetValue(ids[i], out Player player))
+			{
+				player.setPlayerProfession((PlayerProfession)professions[i]);
+				player.setPlayerTypes((PlayerType)types[i]);
+			}
+
+			GD.Print("Profession e type: ", player.getPlayerProfession(), player.getPlayerType());
+		}
+	}
+
 }

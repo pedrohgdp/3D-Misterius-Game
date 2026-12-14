@@ -1,12 +1,15 @@
 using Godot;
 using PlayerTypes;
 using System;
+using System.Collections.Generic;
 
 public partial class Player : CharacterBody3D
 {
 	//SOUNDS 
 	[Export]
 	private AudioStream playerSteps;
+	[Export]
+	private AudioStream gunSound;
 	
 	// ---------
 
@@ -58,6 +61,7 @@ public partial class Player : CharacterBody3D
 	
 	// Others
 	private AudioStreamPlayer playerSoundPlayer;
+	private AudioStreamPlayer gunPlayer;
 
 	private Label aim;
 	
@@ -83,6 +87,13 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(1);
 			return;
 		}
+
+		gunPlayer = new AudioStreamPlayer();
+		AddChild(gunPlayer);
+		gunPlayer.Stream = gunSound;
+		gunPlayer.VolumeDb = -15;
+		gunPlayer.Stop();
+		gunPlayer.Finished += OnGunShootFinished;
 
 		if(playerSteps == null){
 			GD.PushError("FATAL ERROR: playerSteps does not have sound!");
@@ -240,6 +251,10 @@ public partial class Player : CharacterBody3D
 		
 		if(@event is InputEventMouseButton mouseEventClick){
 			if(mouseEventClick.ButtonIndex == MouseButton.Left && mouseEventClick.Pressed){
+				if (!gunPlayer.Playing)
+				{
+					gunPlayer.Play();
+				}
 				gun.Shoot(aim.Position, head);
 			}
 		}
@@ -254,6 +269,15 @@ public partial class Player : CharacterBody3D
 		}
 	}
 
+	public void OnGunShootFinished()
+	{
+		if (!gunPlayer.Playing)
+		{
+			return;
+		}
+		gunPlayer.Stop();
+	}
+
 	public void SetNameVisible(Boolean p_visible)
 	{
 		playerNameLabel.Visible = p_visible;
@@ -264,4 +288,77 @@ public partial class Player : CharacterBody3D
 		if (!Multiplayer.IsServer()) return;
 		playerLife = Mathf.Max(playerLife - damage, 0);
 	}
+
+	public Boolean SetFirstPlayerType(bool hasAssasin)
+	{
+		if (hasAssasin)
+		{
+			playerType = PlayerType.DECTETIVE;
+			return true;
+		}
+
+		Random random = new Random();
+		int choice = random.Next(1, 2);
+
+		switch (choice){
+			case 1:
+				playerType = PlayerType.DECTETIVE;
+				return false;
+			case 2:
+				playerType = PlayerType.ASSASIN;
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	public static void SetFirstPlayerProfession(Dictionary<int, Player> players)
+	{
+		var professions = new List<PlayerProfession>
+		{
+			PlayerProfession.ComputerScientist,
+			PlayerProfession.Healer,
+			PlayerProfession.Shooter
+		};
+
+		var rng = new RandomNumberGenerator();
+		rng.Randomize();
+
+		for (int i = professions.Count - 1; i > 0; i--)
+		{
+			int j = rng.RandiRange(0, i);
+
+			(professions[i], professions[j]) =
+				(professions[j], professions[i]);
+		}
+
+		int index = 0;
+
+		foreach (Player player in players.Values)
+		{
+			player.playerProfession = professions[index];
+			index++;
+		}
+	}
+
+	public void setPlayerProfession(PlayerProfession profession)
+	{
+		playerProfession = profession;
+	}
+
+	public void setPlayerTypes(PlayerType type)
+	{
+		playerType = type;
+	}
+
+	public PlayerProfession getPlayerProfession()
+	{
+		return playerProfession;
+	}
+
+	public PlayerType getPlayerType()
+	{
+		return playerType;
+	}
+
 }

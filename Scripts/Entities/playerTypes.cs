@@ -2,14 +2,14 @@ namespace PlayerTypes
 {
     public enum PlayerType
     {
-        ASSASIN,
-        DECTETIVE
+        ASSASIN = 1,
+        DECTETIVE = 2
     }
 
     public enum PlayerProfession
     {
-        ComputerScientist,
-        Healer,
-        Shooter
+        ComputerScientist = 1,
+        Healer = 2,
+        Shooter = 3
     }
 }
