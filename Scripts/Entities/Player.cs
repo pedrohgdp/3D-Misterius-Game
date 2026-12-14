@@ -35,7 +35,7 @@ public partial class Player : CharacterBody3D
 	private int playerId { get; set; }
 
 	[Export]
-	private int playerLife { get; set; }
+	private int playerLife { get; set; } = 30;
 
 	[Export]
 	private int NetworkId { get; set; }
@@ -258,7 +258,7 @@ public partial class Player : CharacterBody3D
 		GD.Print("Player: ", NetworkId, "Life: ", playerLife);
 		if(playerLife == 0)
 		{
-			
+			EmitSignal(SignalName.OnPlayerDie);
 		}
 	}
 
