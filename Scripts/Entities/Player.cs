@@ -338,4 +338,12 @@ public partial class Player : CharacterBody3D
 	{
 		NetworkId = networkId;
 	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
+		TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	public void RequestDamage(int damage)
+	{
+		TakeDamage(damage);
+	}
+
 }

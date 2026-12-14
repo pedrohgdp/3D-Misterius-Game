@@ -36,7 +36,9 @@ public partial class Bullet : Node3D
 			if(collider is Node node){
 				if(node.IsInGroup("Player")){
 					var player = (Player) collider;
+					if(player.IsMultiplayerAuthority()) return;
 					player.TakeDamage(dmg);
+					player.RpcId(1, Player.MethodName.RequestDamage, dmg);
 					QueueFree();
 				}
 			}else{
@@ -50,7 +52,9 @@ public partial class Bullet : Node3D
 	private void OnBodyEntered(Node3D body){
 		if(body.IsInGroup("Player")){
 			var player = (Player) body;
+			if(player.IsMultiplayerAuthority()) return;
 			player.TakeDamage(dmg);
+			player.RpcId(1, Player.MethodName.RequestDamage, dmg);
 			QueueFree();
 		}
 		
