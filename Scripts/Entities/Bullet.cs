@@ -28,6 +28,7 @@ public partial class Bullet : Node3D
 		}
 		
 		area3d.BodyEntered += OnBodyEntered;
+		GD.Print($"[peer {Multiplayer.GetUniqueId()}] bala criada");
 	}
 
 	public override void _PhysicsProcess(double delta){
@@ -50,7 +51,9 @@ public partial class Bullet : Node3D
 	}
 	
 	private void OnBodyEntered(Node3D body){
+		GD.Print($"[peer {Multiplayer.GetUniqueId()}] bala bateu em {body.Name} ({body.GetType().Name})");
 		if(body.IsInGroup("Player")){
+			GD.Print($"[peer {Multiplayer.GetUniqueId()}] bala bateu em {body.Name} ({body.GetType().Name})");
 			var player = (Player) body;
 			if(player.IsMultiplayerAuthority()) return;
 			player.TakeDamage(dmg);
