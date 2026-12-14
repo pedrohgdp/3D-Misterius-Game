@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 public partial class Player : CharacterBody3D
 {
+	[Signal]
+	public delegate void OnPlayerDieEventHandler();
+
 	//SOUNDS 
 	[Export]
 	private AudioStream playerSteps;
@@ -287,6 +290,11 @@ public partial class Player : CharacterBody3D
 	{
 		if (!Multiplayer.IsServer()) return;
 		playerLife = Mathf.Max(playerLife - damage, 0);
+		GD.Print("Player: ", NetworkId, "Life: ", playerLife);
+		if(playerLife == 0)
+		{
+			
+		}
 	}
 
 	public Boolean SetFirstPlayerType(bool hasAssasin)
@@ -361,4 +369,8 @@ public partial class Player : CharacterBody3D
 		return playerType;
 	}
 
+	public void setNetworkId(int networkId)
+	{
+		NetworkId = networkId;
+	}
 }

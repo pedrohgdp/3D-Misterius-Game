@@ -8,6 +8,8 @@ public partial class World : Node
 {
 	private PackedScene playerScene = GD.Load<PackedScene>("res://Scenes/Entities/Player.tscn");
 	private Dictionary<int, Player> players = new();
+	private PackedScene deathScene = GD.Load<PackedScene>("res://Scenes/Death/Death.tscn");
+	private Node deathScreen;
 
 	//TYPES -------------
 	private Boolean hasAssasin { get; set; } = false;
@@ -24,6 +26,8 @@ public partial class World : Node
 		Player player = playerScene.Instantiate<Player>();
 		player.SetMultiplayerAuthority(id);
 		players.Add(id, player);
+		player.OnPlayerDie += OnChangeDieScene;
+		player.setNetworkId(id);
 		player.Name = id.ToString();
 		AddChild(player);
 	}
@@ -58,6 +62,15 @@ public partial class World : Node
 		int[] profession = players.Values.Select(p => (int)p.getPlayerProfession()).ToArray();
 
 		Rpc(nameof(UpdatePlayerStats), ids, types);
+	}
+
+	public void OnChangeDieScene()
+	{
+		if(!IsMultiplayerAuthority()) return;
+		
+		deathScreen = deathScene.Instantiate();
+		AddChild(deathScreen);
+		QueueFree();
 	}
 
 	// RPC METHODS
