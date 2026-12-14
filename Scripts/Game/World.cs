@@ -81,11 +81,11 @@ public partial class World : Node
 		Rpc(nameof(UpdatePlayerStats), ids, professions, types);
 	}
 	
-	private void OnPlayerDied(int id)
+	private async void OnPlayerDied(int id)
 	{
 		if (!Multiplayer.IsServer()) return;
 
-		if (id == 1) // o host morreu
+		if (id == 1)
 		{
 			EndMatch();
 			return;
@@ -93,11 +93,10 @@ public partial class World : Node
 
 		RpcId(id, MethodName.ShowDeathScreen);
 
-		if (players.TryGetValue(id, out Player player))
-		{
-			players.Remove(id);
-			player.QueueFree();
-		}
+		if (!players.Remove(id, out Player player)) return;
+
+		await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+		if (IsInstanceValid(player)) player.QueueFree();
 	}
 
 	private async void EndMatch()
@@ -125,9 +124,8 @@ public partial class World : Node
 			{
 				player.setPlayerProfession((PlayerProfession)professions[i]);
 				player.setPlayerTypes((PlayerType)types[i]);
+				GD.Print("Profession e type: ", player.getPlayerProfession(), player.getPlayerType());
 			}
-
-			GD.Print("Profession e type: ", player.getPlayerProfession(), player.getPlayerType());
 		}
 	}
 
@@ -148,6 +146,12 @@ public partial class World : Node
 		Input.MouseMode = Input.MouseModeEnum.Visible;
 		deathScreen = deathScene.Instantiate();
 		AddChild(deathScreen);
+		var me = GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+		if (me != null)
+		{
+			me.GetNode<MultiplayerSynchronizer>("walkSync").PublicVisibility = false;
+			me.ProcessMode = ProcessModeEnum.Disabled;
+		}
 	}
 
 }

@@ -254,6 +254,7 @@ public partial class Player : CharacterBody3D
 	public void TakeDamage(int damage)
 	{
 		if (!Multiplayer.IsServer()) return;
+		if (playerLife == 0) return;
 		playerLife = Mathf.Max(playerLife - damage, 0);
 		GD.Print("Player: ", NetworkId, "Life: ", playerLife);
 		if(playerLife == 0)
